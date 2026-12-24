@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Volta Black — a cola for after dark</title>
+<meta name="claude:search" content="A scroll story for an original cola brand, Volta Black. A 3D soda can turns as you scroll over vivid color backdrops. The cursor paints a liquid reveal of a second aqua Frost can, and a click floods the swap across the page.">
+<meta name="description" content="Volta Black, a cola for after dark. Scroll the story and wipe the can to reveal Frost.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#2a0a6b;--fg:#fff;--mute:#f1eefc;--line:#ffffff55;--acc:#d6ff3f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 1.0625rem/1.55 Archivo,system-ui,sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 5vw 14px;border-bottom:1px solid var(--line);background:#14052fcc}
+header b{font-stretch:125%;font-weight:900}
+a.btn{font:600 .9rem Archivo,system-ui,sans-serif;background:none;color:var(--fg);border:1px solid var(--fg);padding:10px 16px;cursor:pointer;text-decoration:none}
+a.btn:hover{background:var(--acc);border-color:var(--acc);color:#0b0c0a}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+section{min-height:130vh;display:flex;align-items:center;padding:96px 5vw}
+section>div{max-width:min(30rem,42vw)}
+section.r{justify-content:flex-end}
+h1,h2{font-stretch:125%;font-weight:900;line-height:.92;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:24px}
+h1{font-size:clamp(3rem,8vw,7.5rem)}
+h2{font-size:clamp(2rem,4.6vw,4rem)}
+p{color:var(--mute);border-top:1px solid var(--line);padding-top:16px}
+section .btn{display:inline-block;margin-top:24px}
+footer{padding:24px 5vw;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem}
+@media (max-width:760px){section{align-items:flex-end;padding-bottom:9vh}section>div{max-width:100%;background:color-mix(in srgb,var(--bg) 84%,transparent);padding:16px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header><b>VOLTA</b><span>Click or press F to switch</span></header>
+<main aria-label="A 3D cola can: Volta Black, with an aqua Frost edition hidden underneath">
+<section><div><h1>Black<br>runs<br>cold</h1><p>A cola for after dark. Wipe with your cursor or finger to see Frost. Click or tap to flood it across.</p><a class="btn" href="#story">Read the story</a></div></section>
+<section id="story" class="r"><div><h2>9 p.m.<br>The city exhales</h2><p>Shutters come down. The last scooters thread the market. Somewhere a cooler door opens and the light spills out.</p></div></section>
+<section><div><h2>The crack<br>of the tab</h2><p>One sharp note, then the hiss. The table goes quiet for half a second, because everyone heard it.</p></div></section>
+<section class="r"><div><h2>Midnight<br>on the roof</h2><p>Matte black in one hand, beads of water running to your wrist. Nobody is checking the time.</p></div></section>
+<section><div><h2>Then comes<br>Frost</h2><p>Same nerve, lighter skin. Wipe the can to meet it, or click to let it take over.</p></div></section>
+<section class="r"><div><h2>Pick your<br>side of<br>the night</h2><p>Black for the long evening. Frost for the first light. One click floods you across.</p></div></section>
+</main>
+<footer>Volta is a fictional brand made for this concept page.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lenis=!calm&&window.Lenis?new Lenis({lerp:.09,anchors:true}):null;
+let R;try{R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true})}catch(e){return}
+const dpr=Math.min(devicePixelRatio,1.75);R.setPixelRatio(dpr);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);cam.position.z=9;
+
+function label(bg,ink,accent,sub){
+  const c=document.createElement('canvas');c.width=2048;c.height=1024;
+  const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,2048,1024);
+  ['#ff2e88','#ff7a1a','#ffd21f','#7ae02a','#12b5ff','#7b3cff'].forEach((col,i)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,1024);for(let x=0;x<=2048;x+=16)g.lineTo(x,640+i*55+Math.sin(x/2048*Math.PI*6+i*.5)*80);g.lineTo(2048,1024);g.fill()});
+  g.textAlign='center';g.textBaseline='middle';
+  const word=x=>{g.save();g.translate(x,430);g.rotate(-Math.PI/2);g.fillStyle=ink;g.font='900 210px Archivo,Arial Black,sans-serif';g.fillText('VOLTA',0,0,720);g.restore();g.fillStyle=accent;g.font='700 44px Archivo,Arial,sans-serif';g.fillText(sub,x,110)};
+  word(1024);word(0);word(2048);
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+const U={a:{value:null},b:{value:null},trail:{value:Array.from({length:16},()=>new THREE.Vector3())},rad:{value:90},flip:{value:0},flood:{value:new THREE.Vector3()},time:{value:0},c1:{value:new THREE.Color('#2a0a6b')},c2:{value:new THREE.Color('#8a0650')}};
+const F=`uniform vec3 trail[16],flood;uniform float rad,flip,time;
+float field(out float m){vec2 q=gl_FragCoord.xy;q+=rad*.22*vec2(sin(q.y/rad*4.+time*2.),cos(q.x/rad*3.5-time*1.7));
+ float f=0.;for(int i=0;i<16;i++){vec2 d=(q-trail[i].xy)/rad;f+=trail[i].z*exp(-dot(d,d)*2.);}
+ float w=flood.z>0.?1.-smoothstep(flood.z-4.,flood.z+4.,length(q-flood.xy)):0.;
+ m=abs(abs(smoothstep(.42,.5,f)-w)-flip);return f;}`;
+const paint=()=>{U.a.value=label('#0b0c0d','#f2f4ee','#c8ff3d','BLACK COLA');U.b.value=label('#19d3e0','#3b0764','#3b0764','FROST COLA')};
+paint();document.fonts.load('900 210px Archivo').then(paint);
+
+const pts=[[.01,-1.6],[.7,-1.72],[.84,-1.69],[1,-1.48],[1,1.42],[.85,1.66],[.85,1.73],[.8,1.73],[.77,1.65],[.01,1.63]].map(p=>new THREE.Vector2(...p));
+const mat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
+vertexShader:'varying vec2 u;varying vec3 n,p;void main(){u=uv;p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:F+`uniform sampler2D a,b;varying vec2 u;varying vec3 n,p;
+void main(){
+ float m;float f=field(m);
+ vec2 t=vec2(fract(u.x+.5),(p.y+1.45)/2.9);
+ vec3 col=mix(texture2D(a,t).rgb,texture2D(b,t).rgb,m);
+ if(p.y>1.42||p.y<-1.45)col=vec3(.6,.63,.65);
+ vec3 N=normalize(n);
+ float dif=.35+.65*max(dot(N,normalize(vec3(-.4,.4,.8))),0.);
+ float s=pow(max(1.-abs(N.x+.55),0.),14.)*.45+pow(max(1.-abs(N.x-.7),0.),30.)*.6;
+ float rim=pow(1.-abs(N.z),3.)*.35;
+ col=col*dif+s+rim*vec3(.75,.85,.7);
+ col+=vec3(.78,1.,.24)*max(0.,1.-abs(f-.46)*14.);
+ gl_FragColor=vec4(col,1.);
+}`});
+const can=new THREE.Group();can.add(new THREE.Mesh(new THREE.LatheGeometry(pts,96),mat));scene.add(can);
+
+const back=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthTest:false,
+vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:F+'uniform vec3 c1,c2;void main(){float m;float f=field(m);vec3 c=mix(c1,c2,m)+vec3(.35,.45,.1)*max(0.,1.-abs(f-.46)*14.);gl_FragColor=vec4(c,1.);}'}));
+back.renderOrder=-1;back.frustumCulled=false;scene.add(back);
+const pal=['#2a0a6b','#8a0650','#005a55','#123a9c','#8f3200','#57117a'].map(x=>new THREE.Color(x)),tmp=new THREE.Color();
+
+let W,H,mobile;
+function size(){W=innerWidth;H=innerHeight;mobile=W<=760;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();U.rad.value=Math.max(60,Math.min(W,H)*.13)*dpr}
+addEventListener('resize',size);size();
+
+const pour=(x,y)=>{if(U.flood.value.z)return;if(calm)U.flip.value=1-U.flip.value;else U.flood.value.set(x*dpr,(H-y)*dpr,1)};
+addEventListener('click',e=>{if(!e.target.closest('a'))pour(e.clientX,e.clientY)});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)pour(W/2,H/2)});
+
+let target=null,last=-1e9,head={x:0,y:0},step=0;
+const move=e=>{target={x:e.clientX*dpr,y:(H-e.clientY)*dpr};last=performance.now()};
+addEventListener('pointermove',move,{passive:true});addEventListener('pointerdown',move,{passive:true});
+addEventListener('touchmove',e=>move(e.touches[0]),{passive:true});
+
+// per section: x (share of half-width), y, scale, turn, tilt
+const K=[[.45,-.15,1,0,-.18],[-.45,0,1.12,1.6,.12],[.45,-.9,1.75,3.14,0],[-.45,0,.95,4.7,-.35],[.42,0,1.1,6.28,.1],[-.42,0,1,12.57,0]];
+const secs=[...document.querySelectorAll('section')];
+const cur=[...K[0]];
+function frame(now){
+  requestAnimationFrame(frame);lenis&&lenis.raf(now);
+  const mid=scrollY+H/2,c=secs.map(s=>s.offsetTop+s.offsetHeight/2);
+  let i=0;while(i<c.length-2&&mid>c[i+1])i++;
+  let t=Math.min(1,Math.max(0,(mid-c[i])/(c[i+1]-c[i])));t=calm?Math.round(t):t*t*(3-2*t);
+  K[i].forEach((v,j)=>{const goal=v+(K[i+1][j]-v)*t;cur[j]+=(goal-cur[j])*(calm?1:.08)});
+  const halfH=Math.tan(cam.fov*Math.PI/360)*cam.position.z,halfW=halfH*cam.aspect;
+  const s=cur[2]*(mobile?.62:1);
+  can.position.set(mobile?0:cur[0]*halfW,mobile?halfH*.28+cur[1]*.4:cur[1],0);
+  can.scale.setScalar(s);
+  can.rotation.set(.08,cur[3]+(calm?0:Math.sin(now/1600)*.14),cur[4]);
+  U.time.value=calm?0:now/1000;
+  const fl=U.flood.value;
+  if(fl.z){fl.z+=Math.hypot(W,H)*dpr/55;if(fl.z>Math.hypot(W,H)*dpr*1.2){U.flip.value=1-U.flip.value;fl.z=0}}
+  U.c1.value.lerp(tmp.copy(pal[t<.5?i:i+1]),.05);U.c2.value.lerp(tmp.copy(pal[((t<.5?i:i+1)+2)%6]),.05);
+  // liquid trail: eased head drops blobs that shrink and heal
+  let goal=target;
+  if(now-last>3500){
+    if(calm)goal=null;else{const v=can.position.clone().project(cam);goal={x:((v.x+1)/2*W+Math.sin(now/900)*70)*dpr,y:((v.y+1)/2*H+Math.sin(now/1400)*140)*dpr}}
+  }
+  const tr=U.trail.value;
+  tr.forEach(b=>b.z*=.965);
+  if(goal){head.x+=(goal.x-head.x)*.22;head.y+=(goal.y-head.y)*.22;if(++step%2==0){const b=tr.pop();b.set(head.x,head.y,1);tr.unshift(b)}}
+  R.render(scene,cam);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
